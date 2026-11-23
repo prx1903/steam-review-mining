@@ -1,0 +1,17 @@
+# Veri ve ciktilar Git'e girmez
+data/
+outputs/
+
+# Sifreler
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Power BI dosyasi buyuk olur; panelin PDF ciktisini commit edin
+*.pbix
+Claude outputs/
