@@ -37,7 +37,10 @@ def toplu_ekle(cur, tablo, df, kolonlar, anahtar, guncelle=True):
     for k in kolonlar:
         if k not in df.columns:
             df[k] = None
-    df = df[kolonlar].where(pd.notna(df[kolonlar]), None)
+    # Once object tipine cevir: sayi kolonlarinda where(..., None) pandas'ta
+    # tekrar NaN'a donusuyor ve Postgres'e 'NaN' yazisi olarak gidiyor.
+    df = df[kolonlar].astype(object)
+    df = df.where(pd.notna(df), None)
 
     satirlar = [tuple(x) for x in df.itertuples(index=False, name=None)]
     if not satirlar:
