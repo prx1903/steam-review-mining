@@ -129,6 +129,25 @@ def oyun_sec(adaylar, oyunlar, n, seed):
     return secilen, tur, oran
 
 
+def gorulmeyen_sec(secilen, oran, k, seed):
+    """Gorulmeyen oyunlari olumsuz oran bantlarindan sirayla sec.
+    Rastgele secimde tek bir oyunun karakteri genelleme skorunu belirliyordu
+    (testte tek gorulmeyen oyun %52 pozitif cikti, digerleri %81)."""
+    rng = random.Random(seed)
+    bantlar = {}
+    for app_id, _, _ in secilen:
+        bantlar.setdefault(bant(oran.get(app_id)), []).append(app_id)
+    for liste in bantlar.values():
+        rng.shuffle(liste)
+    sira = [b for b in ("olumsuz", "karisik", "cok_pozitif") if bantlar.get(b)]
+    sonuc = []
+    while len(sonuc) < k and any(bantlar[b] for b in sira):
+        for b in sira:
+            if bantlar[b] and len(sonuc) < k:
+                sonuc.append(bantlar[b].pop())
+    return set(sonuc)
+
+
 # ---------------------------------------------------------------- yorumlar
 def oyun_yorumlari(app_id, yol, per_game, seed):
     df = pd.read_csv(yol, usecols=list(COLUMNS.values()))
@@ -241,12 +260,12 @@ def main():
 
     yorumlar["split_name"] = None
     if args.unseen_games:
-        rng = random.Random(args.seed)
-        gorulmeyen = set(rng.sample([c[0] for c in secilen], args.unseen_games))
+        gorulmeyen = gorulmeyen_sec(secilen, oran, args.unseen_games, args.seed)
         g_maske = yorumlar["app_id"].isin(gorulmeyen)
         egitim_metinleri = set(yorumlar.loc[~g_maske, "norm"])
         sizan = g_maske & yorumlar["norm"].isin(egitim_metinleri)
-        print(f"\nGorulmeyen oyunlar: {sorted(gorulmeyen)}")
+        print("\nGorulmeyen oyunlar:", ", ".join(
+            f"{a} ({bant(oran.get(a))})" for a in sorted(gorulmeyen)))
         print(f"  Bu oyunlarda olup diger oyunlarda da gecen {int(sizan.sum())} yorum test_unseen'den cikarildi.")
         yorumlar = yorumlar[~sizan].copy()
         g_maske = yorumlar["app_id"].isin(gorulmeyen)
