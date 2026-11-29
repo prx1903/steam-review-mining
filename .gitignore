@@ -15,3 +15,6 @@ venv/
 # Power BI dosyasi buyuk olur; panelin PDF ciktisini commit edin
 *.pbix
 Claude outputs/
+
+# Hacer handoff (contains data)
+hacer/
