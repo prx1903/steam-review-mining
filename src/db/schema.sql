@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS splits (
     review_id  BIGINT PRIMARY KEY
                REFERENCES reviews(review_id) ON DELETE CASCADE,
     split_name TEXT NOT NULL
-               CHECK (split_name IN ('train', 'val', 'test', 'test_unseen'))
+               CHECK (split_name IN ('train', 'val', 'test', 'test_unseen', 'annotated_sample'))
 );
 -- PRIMARY KEY review_id: bir yorum tek bir bolumde olabilir. Ayni yorumu
 -- hem train'e hem test'e koymaya calisirsan veritabani reddeder —
