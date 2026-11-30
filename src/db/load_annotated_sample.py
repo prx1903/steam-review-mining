@@ -6,7 +6,8 @@ reviews are added under their own split name, 'annotated_sample'. For the traine
 they are reviews from unseen games.
 
 Label provenance (also written to annotations.note):
-  AI pre-labels, checked one by one and confirmed by Ipek. Single annotator: no kappa.
+  Two independent annotators: Ipek (checked AI pre-labels) and Ecem (blank file). Joke kappa 0.73;
+  the 16 disagreements were adjudicated by Tuna (annotation/annotation_final.xlsx, sheet Adjudication).
 
 What it does (re-runnable):
   1. Allows the split name 'annotated_sample' in the splits table.
@@ -19,7 +20,7 @@ After this:
   -> v_error_by_joke shows error rates for split 'annotated_sample'.
 
 Usage (from the repo root):
-  python src/db/load_annotated_sample.py annotation/ipek_labels.xlsx
+  python src/db/load_annotated_sample.py annotation/annotation_final.xlsx
 """
 
 import sys
@@ -32,7 +33,7 @@ from db.config import REPO_ROOT, connect  # noqa: E402
 from db.load import toplu_ekle as bulk_upsert  # noqa: E402
 
 SPLIT = "annotated_sample"
-NOTE = "AI pre-label, checked and confirmed by Ipek"
+NOTE = "Two independent annotators (Ipek, Ecem), kappa 0.73; 16 disagreements adjudicated by Tuna"
 SAMPLE_DIR = REPO_ROOT / "data" / "sample"
 SHEET = "Ana Etiketleme"   # main round; the 30-review pilot sheet is not used
 
